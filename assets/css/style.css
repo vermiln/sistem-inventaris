@@ -348,3 +348,25 @@ td:last-child strong {
         padding: 12px 12px;
     }
 }
+/* Badge Riwayat Masuk & Keluar */
+.badge-masuk {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #065f46;
+    background-color: #d1fae5;
+    border: 1px solid #a7f3d0;
+    border-radius: 999px;
+}
+
+.badge-keluar {
+    display: inline-block;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #991b1b;
+    background-color: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+}
