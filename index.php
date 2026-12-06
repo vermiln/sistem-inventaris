@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $q_info = mysqli_query($conn, "SELECT nama_produk, stok FROM produk WHERE id_produk = $id_produk");
             $info   = mysqli_fetch_assoc($q_info);
 
-            $jenis_label = ($aksi == 'masuk') ? "📥 BARANG MASUK" : "📤 BARANG KELUAR";
+            $jenis_label = ($aksi == 'masuk') ? "📥 BARANG MASUK (WEB)" : "📤 BARANG KELUAR (WEB)";
             $teks_notif  = "<b>{$jenis_label}</b>\n"
                          . "Produk: <b>" . htmlspecialchars($info['nama_produk']) . "</b>\n"
                          . "Jumlah: <b>{$jumlah} unit</b>\n"
@@ -70,7 +70,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 $produk_list = mysqli_query($conn, "SELECT * FROM produk ORDER BY id_produk ASC");
 $produk_dropdown = mysqli_query($conn, "SELECT * FROM produk ORDER BY nama_produk ASC");
 
-// Query gabungan riwayat barang masuk dan barang keluar (15 transaksi terakhir)
 $riwayat_query = "
     SELECT * FROM (
         SELECT bm.tanggal, p.nama_produk, 'Masuk' AS jenis, bm.jumlah
