@@ -1,7 +1,6 @@
 <?php
 ini_set('display_errors', 0);
 error_reporting(E_ALL);
-
 http_response_code(200);
 
 $koneksi_file = __DIR__ . '/koneksi.php';
@@ -66,7 +65,6 @@ function tampilkanMenuUtama($token,$chat_id, $message_id = null) {$teks = "<b>�
 }
 
 try {
-    // 1. PENANGANAN SAAT TOMBOL DIKLIK
     if (isset($update['callback_query'])) {
         $cb         =$update['callback_query'];
         $cb_id      =$cb['id'];
@@ -75,7 +73,6 @@ try {
         $data       =$cb['data'];
 
         kirimTelegram($token, 'answerCallbackQuery', ['callback_query_id' =>$cb_id]);
-
         $parts = explode(':',$data);
 
         if ($data === 'menu:utama') {
@@ -204,56 +201,4 @@ try {
             try {
                 $sp   = ($aksi === 'masuk') ? "CALL sp_isi_stok(?, ?)" : "CALL sp_kurangi_stok(?, ?)";
                 $stmt = mysqli_prepare($conn,$sp);
-                mysqli_stmt_bind_param($stmt, "ii", $id_produk,$jumlah);
-                mysqli_stmt_execute($stmt);
-                mysqli_stmt_close($stmt);
-
-                while (mysqli_more_results($conn) && mysqli_next_result($conn)) {}
-
-                $q = mysqli_query($conn, "SELECT nama_produk, stok FROM produk WHERE id_produk = $id_produk");
-                $p = mysqli_fetch_assoc($q);
-
-                $status = ($aksi === 'masuk') ? "✅ Stok Berhasil Ditambahkan" : "✅ Stok Berhasil Dikurangi";
-                $teks   = "<b>{$status}</b>\n"
-                        . "Produk: <b>" . htmlspecialchars($p['nama_produk']) . "</b>\n"
-                        . "Jumlah: <b>{$jumlah} unit</b>\n"
-                        . "Sisa Stok Sekarang: <b>{$p['stok']} unit</b>";
-            } catch (Throwable $e) {$teks = "❌ <b>Transaksi Gagal:</b>\n" . htmlspecialchars($e->getMessage());
-            }
-
-            kirimTelegram($token, 'editMessageText', [
-                'chat_id'      => $chat_id,
-                'message_id'   => $message_id,
-                'text'         => $teks,
-                'parse_mode'   => 'HTML',
-                'reply_markup' => ['inline_keyboard' => [[
-                    ['text' => '🏠 Menu Utama', 'callback_data' => 'menu:utama'],
-                    ['text' => '✅ Selesai', 'callback_data' => 'menu:selesai']
-                ]]]
-            ]);
-        }
-        exit;
-    }
-
-    // 2. PENANGANAN PESAN TEKS BIASA
-    if (isset($update['message']['text'])) {
-        $chat_id =$update['message']['chat']['id'];
-        $text    = trim($update['message']['text']);
-        $parts   = explode(' ',$text);
-        $cmd     = strtolower($parts[0]);
-
-        if (($cmd === '/masuk' || $cmd === '/keluar') && count($parts) === 3) {
-            $aksi      = ltrim($cmd, '/');
-            $id_produk = (int)$parts[1];
-            $jumlah    = (int)$parts[2];
-
-            try {
-                $sp   = ($aksi === 'masuk') ? "CALL sp_isi_stok(?, ?)" : "CALL sp_kurangi_stok(?, ?)";
-                $stmt = mysqli_prepare($conn,$sp);
-                mysqli_stmt_bind_param($stmt, "ii", $id_produk,$jumlah);
-                mysqli_stmt_execute($stmt);
-                mysqli_stmt_close($stmt);
-
-                while (mysqli_more_results($conn) && mysqli_next_result($conn)) {}
-
-                $q = mysqli_query($conn, "SELECT nama_produk, stok FROM produk WHERE id_produk =
+                mysqli_
