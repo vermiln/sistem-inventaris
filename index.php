@@ -1,4 +1,4 @@
-<?php // Membuka tag skrip PHP
+<?php 
 // Halaman web dinonaktifkan — seluruh sistem inventaris beroperasi 100% melalui Telegram Bot // Komentar informasi bahwa antarmuka web tidak dipakai
 header('Content-Type: text/html; charset=utf-8'); // Mengatur header HTTP agar browser merender halaman sebagai HTML dengan encoding UTF-8
 ?> // Menutup tag skrip PHP
