@@ -1,5 +1,5 @@
-{
-    "require": {
-        "ext-mysqli": "*"
-    }
-}
+{ // Membuka objek JSON konfigurasi Composer
+    "require": { // Mendefinisikan daftar ekstensi atau paket PHP yang wajib tersedia di server
+        "ext-mysqli": "*" // Mewajibkan ekstensi PHP mysqli aktif dalam versi apa pun
+    } // Menutup objek require
+} // Menutup objek JSON utama
