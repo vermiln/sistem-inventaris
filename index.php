@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             kirimNotifikasiTelegram($teks_notif);
 
-            $pesan = "Transaksi stok berhasil diproses!";
+            $pesan = "Transaksi stok berhasil diproses! Sisa stok " . htmlspecialchars($info['nama_produk']) . ": {$info['stok']} unit.";
             $tipe_pesan = "success";
         } else {
             $pesan = "Error: " . mysqli_error($conn);
@@ -67,42 +67,34 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
 }
 
-$produk_list = mysqli_query($conn, "SELECT * FROM produk ORDER BY id_produk ASC");
 $produk_dropdown = mysqli_query($conn, "SELECT * FROM produk ORDER BY nama_produk ASC");
-
-$riwayat_query = "
-    SELECT * FROM (
-        SELECT bm.tanggal, p.nama_produk, 'Masuk' AS jenis, bm.jumlah
-        FROM barang_masuk bm
-        JOIN produk p ON bm.id_produk = p.id_produk
-        UNION ALL
-        SELECT bk.tanggal, p.nama_produk, 'Keluar' AS jenis, bk.jumlah
-        FROM barang_keluar bk
-        JOIN produk p ON bk.id_produk = p.id_produk
-    ) AS riwayat
-    ORDER BY tanggal DESC
-    LIMIT 15
-";
-$riwayat_list = mysqli_query($conn, $riwayat_query);
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Inventaris Stok</title>
+    <title>Transaksi Stok — Sistem Inventaris</title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 <div class="container">
     <h1>Manajemen Stok Barang</h1>
+
+    <!-- Navigasi Button Antar Halaman -->
+    <div class="nav-buttons">
+        <a href="index.php" class="nav-btn active">🔄 Transaksi Stok</a>
+        <a href="stok.php" class="nav-btn">📦 Daftar Stok & Produk</a>
+        <a href="riwayat.php" class="nav-btn">🕒 Riwayat (Update & Delete)</a>
+        <a href="https://docs.google.com/spreadsheets/d/1PlPkI4RADNllrZTBorkCqRY_QON3iHEPfgTe7WnXLqc/edit?gid=190530728#gid=190530728" target="_blank" class="nav-btn nav-sheet">📊 Spreadsheet</a>
+    </div>
     
     <?php if ($pesan): ?>
         <div class="alert <?= $tipe_pesan ?>"><?= htmlspecialchars($pesan) ?></div>
     <?php endif; ?>
 
     <div class="card">
-        <h2>Transaksi Stok (Stored Procedure & Trigger)</h2>
+        <h2>Input Transaksi Stok (Trigger Insert)</h2>
         <form method="POST" action="">
             <label>Pilih Produk:</label>
             <select name="id_produk" required>
@@ -122,68 +114,6 @@ $riwayat_list = mysqli_query($conn, $riwayat_query);
 
             <button type="submit">Proses Transaksi</button>
         </form>
-    </div>
-
-    <div class="card">
-        <h2>Daftar Stok Saat Ini</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nama Produk</th>
-                    <th>Sisa Stok</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php while($row = mysqli_fetch_assoc($produk_list)): ?>
-                <tr>
-                    <td><?= $row['id_produk'] ?></td>
-                    <td><?= htmlspecialchars($row['nama_produk']) ?></td>
-                    <td><strong><?= $row['stok'] ?></strong></td>
-                </tr>
-                <?php endwhile; ?>
-            </tbody>
-        </table>
-    </div>
-
-    <div class="card">
-        <h2>Riwayat Barang Masuk & Keluar</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 180px; text-align: left;">Waktu</th>
-                    <th>Nama Produk</th>
-                    <th style="width: 110px; text-align: center;">Jenis</th>
-                    <th>Jumlah</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (mysqli_num_rows($riwayat_list) > 0): ?>
-                    <?php while($r = mysqli_fetch_assoc($riwayat_list)): ?>
-                    <tr>
-                        <td style="text-align: left; font-weight: 400; font-size: 0.85rem;">
-                            <?= date('d M Y, H:i', strtotime($r['tanggal'])) ?>
-                        </td>
-                        <td><?= htmlspecialchars($r['nama_produk']) ?></td>
-                        <td style="text-align: center;">
-                            <?php if ($r['jenis'] == 'Masuk'): ?>
-                                <span class="badge-masuk">+ Masuk</span>
-                            <?php else: ?>
-                                <span class="badge-keluar">- Keluar</span>
-                            <?php endif; ?>
-                        </td>
-                        <td><strong><?= ($r['jenis'] == 'Masuk' ? '+' : '-') . $r['jumlah'] ?></strong></td>
-                    </tr>
-                    <?php endwhile; ?>
-                <?php else: ?>
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: #64748b; padding: 24px;">
-                            Belum ada riwayat transaksi masuk maupun keluar.
-                        </td>
-                    </tr>
-                <?php endif; ?>
-            </tbody>
-        </table>
     </div>
 </div>
 <script src="assets/js/script.js"></script>
