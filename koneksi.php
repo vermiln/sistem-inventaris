@@ -10,4 +10,4 @@ $conn = mysqli_connect($host, $user, $pass, $db, $port); // Membuka koneksi ke s
 if (!$conn) { // Mengecek apakah koneksi ke database gagal
     die("Koneksi database gagal: " . mysqli_connect_error()); // Menghentikan eksekusi program dan menampilkan alasan kegagalan koneksi
 } // Menutup blok pengecekan koneksi
-?> // Menutup tag skrip PHP
+?>
