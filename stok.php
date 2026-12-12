@@ -41,7 +41,6 @@ $produk_list = mysqli_query($conn, "SELECT * FROM produk ORDER BY id_produk ASC"
         <a href="index.php" class="nav-btn">🔄 Transaksi Stok</a>
         <a href="stok.php" class="nav-btn active">📦 Daftar Stok & Produk</a>
         <a href="riwayat.php" class="nav-btn">🕒 Riwayat (Update & Delete)</a>
-        <a href="https://docs.google.com/spreadsheets/d/1PlPkI4RADNllrZTBorkCqRY_QON3iHEPfgTe7WnXLqc/edit?gid=190530728#gid=190530728" target="_blank" class="nav-btn nav-sheet">📊 Spreadsheet</a>
     </div>
 
     <?php if ($pesan): ?>
