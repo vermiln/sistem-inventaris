@@ -38,7 +38,6 @@ if (!$update) {
     exit;
 }
 
-// Penangkap Fatal Error agar tidak pernah memicu HTTP 500 di Telegram
 register_shutdown_function(function () use ($token, $update) {
     $err = error_get_last();
     if ($err && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR])) {
@@ -492,7 +491,15 @@ try {
                         . "Stok Produk: <code>{$lama['stok']}</code> ➡️ <b>{$p['stok']} unit</b>\n"
                         . "<i>Log otomatis dicatat ke tabel <code>riwayat</code>.</i>";
             } catch (Throwable $e) {
-                $teks = "❌ <b>Gagal (Validasi Stored Procedure):</b>\n" . htmlspecialchars($e->getMessage());
+                $q_sisa = mysqli_query($conn, "SELECT stok FROM produk WHERE id_produk = $id_produk");
+                $sisa   = mysqli_fetch_assoc($q_sisa);
+                $stok_tetap = $sisa ? $sisa['stok'] : 0;
+
+                if (stripos($e->getMessage(), 'Stok tidak mencukupi') !== false) {
+                    $teks = "❌ <b>\"Stok tidak mencukupi untuk transaksi keluar!”; stok tetap {$stok_tetap}</b>";
+                } else {
+                    $teks = "❌ <b>Gagal:</b> " . htmlspecialchars($e->getMessage()) . "; stok tetap {$stok_tetap}";
+                }
             }
             kirimTelegram($token, 'editMessageText', [
                 'chat_id'      => $chat_id,
@@ -589,7 +596,15 @@ try {
                 $status = ($aksi === 'masuk') ? "✅ Stok Ditambahkan (Trigger INSERT Aktif)" : "✅ Stok Dikurangi (Trigger INSERT Aktif)";
                 $teks   = "<b>{$status}</b>\nProduk: <b>" . htmlspecialchars($p['nama_produk']) . "</b>\nJumlah: <b>{$jumlah} unit</b>\nSisa Stok: <b>{$p['stok']} unit</b>";
             } catch (Throwable $e) {
-                $teks = "❌ <b>Gagal:</b> " . htmlspecialchars($e->getMessage());
+                $q_sisa = mysqli_query($conn, "SELECT stok FROM produk WHERE id_produk = $id_produk");
+                $sisa   = mysqli_fetch_assoc($q_sisa);
+                $stok_tetap = $sisa ? $sisa['stok'] : 0;
+
+                if (stripos($e->getMessage(), 'Stok tidak mencukupi') !== false) {
+                    $teks = "❌ <b>\"Stok tidak mencukupi untuk transaksi keluar!”; stok tetap {$stok_tetap}</b>";
+                } else {
+                    $teks = "❌ <b>Gagal:</b> " . htmlspecialchars($e->getMessage()) . "; stok tetap {$stok_tetap}";
+                }
             }
             kirimTelegram($token, 'sendMessage', [
                 'chat_id'      => $chat_id,
